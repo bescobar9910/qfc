@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Complete Your Application — Quick Funds Capital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  :root{
+    --bg:#edf0f2; --surface:#ffffff; --surface2:#f6f8f9; --ink:#132433; --muted:#5b6d7d;
+    --navy:#0b2a44; --navy2:#12395c; --accent:#0d7a5c; --accent-ink:#ffffff;
+    --gold:#a98748; --line:#d7dee4; --danger:#b42318; --warn-bg:#fdf3e3; --warn-ink:#7a4b12;
+    --ok-bg:#e6f4ee; --ok-ink:#0d6a4e; --pill-bg:#e8eef3; --shadow:0 10px 30px rgba(11,42,68,.10);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a141f; --surface:#112233; --surface2:#0d1c2c; --ink:#e9f0f5; --muted:#9db0c0;
+      --navy:#0b2a44; --navy2:#16406a; --accent:#2cb78d; --accent-ink:#06231a;
+      --line:#243a4f; --warn-bg:#3a2c14; --warn-ink:#f0c883; --ok-bg:#123528; --ok-ink:#7fd8b6;
+      --pill-bg:#1b3047; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.5}
+  h1,h2,h3,.display{font-family:"Archivo",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+  a{color:var(--accent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 56px}
+  /* ---------- Login ---------- */
+  #loginView{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:22px 16px;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 62%,#0d4d3a 130%)}
+  .login-card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);max-width:430px;width:100%;padding:34px 30px 30px}
+  .brandline{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .mark{width:46px;height:46px;border-radius:11px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Archivo";font-weight:800;font-size:19px;flex:none}
+  .mark span{color:#d8b878}
+  .brandline .bname{font-family:"Archivo";font-weight:800;font-size:17px;line-height:1.15;color:var(--ink)}
+  .brandline .bsub{font-size:12.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .login-card h1{font-size:26px;margin-bottom:6px}
+  .login-card p.lede{color:var(--muted);margin:0 0 20px;font-size:15px}
+  label.f{display:block;font-weight:600;font-size:13.5px;margin:0 0 6px}
+  .field{margin-bottom:16px}
+  input[type=text],input[type=email],input[type=tel],input[type=number],input[type=password],select,textarea{
+    width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;min-height:44px}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-gold{background:var(--gold);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-block{width:100%}
+  .hint{font-size:13px;color:var(--muted);margin-top:12px}
+  .err{display:none;background:#fdecea;color:var(--danger);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px;font-weight:600}
+  .err.show{display:block}
+  /* ---------- App shell ---------- */
+  #appView{display:none}
+  .topbar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+  .topbar-in{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .topbar .mark{background:rgba(255,255,255,.12);width:40px;height:40px;font-size:16px}
+  .topbar .bname{font-family:"Archivo";font-weight:800;font-size:16px;line-height:1.1}
+  .topbar .bsub{font-size:11.5px;opacity:.75;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .spacer{flex:1}
+  .top-contact{font-size:13px;opacity:.9;text-align:right;line-height:1.35}
+  .lockbtn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:8px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+  nav.tabs{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:65px;z-index:19}
+  .tabs-in{max-width:1180px;margin:0 auto;padding:0 12px;display:flex;gap:2px;flex-wrap:wrap}
+  .tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;font:inherit;font-weight:600;font-size:15px;color:var(--muted);padding:13px 14px;cursor:pointer;white-space:nowrap;min-height:48px}
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+  .tab .count{background:var(--pill-bg);border-radius:999px;font-size:12px;padding:1px 8px;margin-left:6px;font-weight:700}
+  .view{display:none;padding-top:26px}
+  .view.active{display:block}
+  .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .view-head h2{font-size:27px}
+  .view-head p{color:var(--muted);margin:4px 0 0;max-width:62ch}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .stat .num{font-family:"Archivo";font-size:34px;font-weight:800;line-height:1}
+  .stat .lbl{color:var(--muted);font-size:13.5px;font-weight:600;margin-top:6px}
+  .grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:16px}
+  .card h3{font-size:18px;margin-bottom:6px}
+  .card .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:30px 22px;text-align:center;color:var(--muted)}
+  .empty strong{color:var(--ink);display:block;font-size:17px;margin-bottom:4px;font-family:"Archivo"}
+  .actions-row{display:flex;gap:10px;flex-wrap:wrap}
+  /* activity */
+  .activity{list-style:none;margin:0;padding:0}
+  .activity li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;display:flex;gap:10px;justify-content:space-between}
+  .activity li:last-child{border-bottom:0}
+  .activity time{color:var(--muted);font-size:12.5px;white-space:nowrap;padding-top:2px}
+  /* forms */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-grid .full{grid-column:1/-1}
+  .req{color:var(--danger)}
+  /* clients */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .toolbar .search{flex:1;min-width:200px}
+  .client-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+  .client-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .avatar{width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Archivo";font-weight:800;font-size:17px;flex:none}
+  .client-top h3{font-size:19px}
+  .client-meta{color:var(--muted);font-size:14px}
+  .client-top .spacer{flex:1}
+  .amount{text-align:right}
+  .amount .a{font-family:"Archivo";font-weight:800;font-size:20px}
+  .amount .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .pill{display:inline-block;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;background:var(--pill-bg);color:var(--ink)}
+  .pill.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .docs{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .docs h4{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .doc-row{display:flex;align-items:center;gap:10px;padding:7px 0;flex-wrap:wrap}
+  .doc-row .dname{flex:1;min-width:180px;font-size:14.5px}
+  .doc-toggle{border:1.5px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
+  .doc-toggle.received{background:var(--ok-bg);color:var(--ok-ink);border-color:transparent}
+  /* applications */
+  .app-row{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .app-row .id{font-family:"Archivo";font-weight:800}
+  .app-row .meta{color:var(--muted);font-size:14px}
+  .app-row .spacer{flex:1}
+  .sig-thumb{height:44px;max-width:150px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+  .sig-thumb-text{font-family:"Caveat",cursive;font-size:26px;color:#173a5e;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 12px;line-height:44px}
+  /* document preview */
+  .docpaper{background:#fff;color:#1c2b3a;border:1px solid var(--line);border-radius:8px;padding:34px 36px;box-shadow:var(--shadow);font-size:14.5px}
+  .docpaper .letterhead{border-bottom:3px solid #0b2a44;padding-bottom:14px;margin-bottom:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .docpaper .letterhead .co{font-family:"Archivo";font-weight:800;font-size:20px;color:#0b2a44}
+  .docpaper .letterhead .co small{display:block;font-family:"Public Sans";font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5b6d7d}
+  .docpaper table{width:100%;border-collapse:collapse;margin:12px 0}
+  .docpaper td,.docpaper th{border:1px solid #d7dee4;padding:8px 10px;text-align:left;vertical-align:top}
+  .docpaper th{background:#f0f3f5;width:38%;font-weight:600}
+  .docpaper h4{font-family:"Archivo";margin:18px 0 6px;font-size:15px;color:#0b2a44}
+  .docpaper p{margin:0 0 9px}
+  .sigline{margin-top:26px;border-top:1px solid #d7dee4;padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .sigbox{min-height:64px;display:flex;align-items:flex-end}
+  .sigbox img{max-height:64px;max-width:100%}
+  .sigbox .typed{font-family:"Caveat",cursive;font-size:38px;color:#173a5e;line-height:1}
+  .sigcap{border-top:1.5px solid #1c2b3a;font-size:12px;color:#5b6d7d;padding-top:5px;margin-top:4px}
+  /* signing */
+  .sign-layout{display:grid;grid-template-columns:1.2fr .9fr;gap:16px;align-items:start}
+  .sig-tabs{display:flex;gap:8px;margin-bottom:12px}
+  .sig-tab{flex:1;border:1.5px solid var(--line);background:var(--surface2);border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer;color:var(--muted);min-height:44px}
+  .sig-tab[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  #sigCanvas{width:100%;height:190px;border:1.5px dashed var(--muted);border-radius:12px;background:#fff;touch-action:none;display:block;cursor:crosshair}
+  .type-preview{font-family:"Caveat",cursive;font-size:44px;color:#173a5e;background:#fff;border:1.5px dashed var(--muted);border-radius:12px;min-height:90px;display:flex;align-items:center;padding:8px 18px;margin-top:10px;overflow:hidden}
+  @media (prefers-color-scheme: dark){ .type-preview,#sigCanvas{color:#173a5e} .type-preview{background:#fff} }
+  .consent{display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0;cursor:pointer}
+  .consent input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--accent)}
+  .consent span{font-size:14.5px}
+  .success-panel{display:none;background:var(--ok-bg);color:var(--ok-ink);border-radius:var(--radius);padding:26px;text-align:center}
+  .success-panel.show{display:block}
+  .success-panel .big{font-family:"Archivo";font-size:22px;font-weight:800;margin-bottom:6px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:22px;background:var(--navy);color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer.foot{color:var(--muted);font-size:13px;text-align:center;padding:10px 18px 30px}
+  @media (max-width:860px){
+    .stats{grid-template-columns:1fr 1fr}
+    .grid2,.sign-layout{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .docpaper{padding:24px 18px}
+    .sigline{grid-template-columns:1fr}
+    .top-contact{display:none}
+    .topbar{position:static}
+    nav.tabs{top:0}
+    .tab{padding:13px 10px;font-size:14.5px}
+    .amount{text-align:left}
+  }
+  /* client link flow */
+  .linkbox{display:none;background:var(--surface);border:1.5px solid var(--gold);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px}
+  .linkbox.show{display:block}
+  .linkbox textarea{font-size:13.5px;word-break:break-all;background:var(--surface2)}
+  .client-hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 62%,#0d4d3a 130%);color:#fff;padding:26px 0 22px}
+  .client-hero .wrap{padding-bottom:0}
+  .client-hero h1{font-size:28px;margin:10px 0 6px}
+  .client-hero p{margin:0;opacity:.88;max-width:62ch}
+  .prefill-note{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600;margin-bottom:16px}
+  @media print{ .topbar,nav.tabs,.no-print{display:none!important} body{background:#fff} }
+
+</style>
+</head>
+<body>
+
+<section aria-label="Complete your funding application">
+  <div class="client-hero">
+    <div class="wrap">
+      <div class="brandline" style="margin-bottom:0">
+        <div class="mark">QF<span>C</span></div>
+        <div><div class="bname" style="color:#fff">Quick Funds Capital</div><div class="bsub" style="color:rgba(255,255,255,.75)">Funding Application</div></div>
+      </div>
+      <h1>Complete your application</h1>
+      <p>Your Quick Funds Capital contact has already filled in part of this application for you. Please complete the remaining fields, review everything, and sign at the bottom.</p>
+    </div>
+  </div>
+  <div class="wrap" style="padding-top:24px">
+
+    <div class="empty" id="loadError" style="display:none"><strong>This application link isn't valid or has already been used.</strong>Please contact Quick Funds Capital at 754-280-2842.</div>
+
+    <div id="applyMain" style="display:none">
+      <div class="prefill-note">Some fields are prefilled by Quick Funds Capital — please check them and correct anything that isn't right.</div>
+      <div id="clientSummary" style="margin-bottom:16px"></div>
+
+      <div class="card" id="clientFormCard">
+        <h3>Merchant application — your details</h3>
+        <p class="sub">Fields marked <span class="req">*</span> are required. There is no landlord / rent / mortgage section on this application.</p>
+        <form id="clientAppForm">
+          <h4 style="margin:6px 0 10px">Business information</h4>
+          <div class="form-grid">
+            <div class="field full"><label class="f" for="cfBiz">Legal business name <span class="req">*</span></label><input type="text" id="cfBiz" required></div>
+            <div class="field"><label class="f" for="cfDba">DBA / trade name</label><input type="text" id="cfDba" placeholder="If different from legal name"></div>
+            <div class="field"><label class="f" for="cfEntity">Business type</label><select id="cfEntity"><option value="">Select…</option><option>LLC</option><option>Corporation</option><option>Sole Proprietor</option><option>Partnership</option><option>Other</option></select></div>
+            <div class="field full"><label class="f" for="cfAddress">Business street address <span class="req">*</span></label><input type="text" id="cfAddress" required placeholder="Street address"></div>
+            <div class="field"><label class="f" for="cfCity">City <span class="req">*</span></label><input type="text" id="cfCity" required></div>
+            <div class="field"><label class="f" for="cfState">State</label><input type="text" id="cfState" maxlength="2" placeholder="FL"></div>
+            <div class="field"><label class="f" for="cfZip">ZIP <span class="req">*</span></label><input type="text" id="cfZip" required inputmode="numeric"></div>
+            <div class="field"><label class="f" for="cfBizPhone">Business phone</label><input type="tel" id="cfBizPhone"></div>
+            <div class="field"><label class="f" for="cfEin">Federal Tax ID / EIN</label><input type="text" id="cfEin" placeholder="XX-XXXXXXX"></div>
+            <div class="field"><label class="f" for="cfStart">Date business started</label><input type="text" id="cfStart" placeholder="e.g. March 2021"></div>
+            <div class="field"><label class="f" for="cfIndustry">Industry</label><input type="text" id="cfIndustry"></div>
+            <div class="field"><label class="f" for="cfWebsite">Business website</label><input type="text" id="cfWebsite" placeholder="www.…"></div>
+            <div class="field"><label class="f" for="cfRealEstate">Do you own any real estate?</label><select id="cfRealEstate"><option value="">Select…</option><option>Yes</option><option>No</option></select></div>
+          </div>
+          <h4 style="margin:16px 0 10px">Owner information</h4>
+          <div class="form-grid">
+            <div class="field full"><label class="f" for="cfOwner">Owner full name <span class="req">*</span></label><input type="text" id="cfOwner" required></div>
+            <div class="field"><label class="f" for="cfTitle2">Title</label><input type="text" id="cfTitle2" placeholder="Owner / Member / President"></div>
+            <div class="field"><label class="f" for="cfOwnership">Ownership %</label><input type="number" id="cfOwnership" min="1" max="100" placeholder="100"></div>
+            <div class="field full"><label class="f" for="cfOwnerAddress">Owner home address</label><input type="text" id="cfOwnerAddress" placeholder="Street address"></div>
+            <div class="field"><label class="f" for="cfOwnerCity">City</label><input type="text" id="cfOwnerCity"></div>
+            <div class="field"><label class="f" for="cfOwnerState">State</label><input type="text" id="cfOwnerState" maxlength="2"></div>
+            <div class="field"><label class="f" for="cfOwnerZip">ZIP</label><input type="text" id="cfOwnerZip" inputmode="numeric"></div>
+            <div class="field"><label class="f" for="cfPhone">Mobile phone <span class="req">*</span></label><input type="tel" id="cfPhone" required></div>
+            <div class="field"><label class="f" for="cfEmail">Email <span class="req">*</span></label><input type="email" id="cfEmail" required></div>
+          </div>
+          <h4 style="margin:16px 0 10px">Funding information</h4>
+          <div class="form-grid">
+            <div class="field"><label class="f" for="cfAmount">Amount requested ($) <span class="req">*</span></label><input type="number" id="cfAmount" min="1000" step="500" required></div>
+            <div class="field"><label class="f" for="cfRevenue">Average monthly revenue ($)</label><input type="number" id="cfRevenue" min="0" step="100"></div>
+            <div class="field full"><label class="f" for="cfPurpose">Use of funds</label><input type="text" id="cfPurpose" placeholder="e.g. Inventory, payroll, expansion"></div>
+          </div>
+          <p class="hint" id="clientDocNote"></p>
+
+          <h4 style="margin:18px 0 10px">Sign your application</h4>
+          <div class="field"><label class="f" for="cSignerName">Print full legal name <span class="req">*</span></label><input type="text" id="cSignerName" required autocomplete="name"></div>
+          <div class="field"><label class="f">Your signature <span class="req">*</span></label>
+            <div class="sig-tabs" role="tablist" aria-label="Signature method">
+              <button type="button" class="sig-tab" id="cTabDraw" aria-selected="true">✍ Draw it</button>
+              <button type="button" class="sig-tab" id="cTabType" aria-selected="false">Type it</button>
+            </div>
+            <div id="cDrawPane">
+              <canvas id="cSigCanvas" width="640" height="380" aria-label="Draw your signature" style="width:100%;height:190px;border:1.5px dashed var(--muted);border-radius:12px;background:#fff;touch-action:none;display:block;cursor:crosshair"></canvas>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+                <span class="hint" style="margin:0">Sign inside the box with mouse or finger.</span>
+                <button type="button" class="btn btn-ghost" id="cClearSig" style="min-height:40px;padding:7px 14px">Clear</button>
+              </div>
+            </div>
+            <div id="cTypePane" style="display:none">
+              <input type="text" id="cTypeSigInput" placeholder="Type your full name…" aria-label="Type your signature">
+              <div class="type-preview" id="cTypePreview">Your signature</div>
+            </div>
+          </div>
+          <label class="consent">
+            <input type="checkbox" id="cConsent">
+            <span>I agree to sign this application electronically, and I authorize Quick Funds Capital LLC and its partners to review my business and credit information and contact me about funding. I confirm the information in this application is true and complete.</span>
+          </label>
+          <div class="err" id="clientErr" role="alert"></div>
+          <button class="btn btn-primary btn-block" type="submit" style="font-size:16.5px;padding:14px">Sign &amp; submit application ✓</button>
+          <p class="hint">Questions? Call Quick Funds Capital at 754-280-2842 or email customerservice@quickfundscapital.com.</p>
+        </form>
+        <div class="success-panel" id="clientSuccess">
+          <div class="big">✓ Application signed</div>
+          <p style="margin:0 0 8px">Thank you — your signed application is complete and saved in the Quick Funds Capital portal. Download your signed copy below. Quick Funds Capital now has it on file.</p>
+          <p style="margin:0 0 14px">A copy is also emailed to Quick Funds Capital.</p>
+          <div class="actions-row" style="justify-content:center">
+            <button class="btn btn-navy" id="clientDlSignedBtn" type="button">Download my signed copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="foot">Quick Funds Capital LLC · customerservice@quickfundscapital.com · 754-280-2842</footer>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); };
+  var fmtMoney = function(n){ if(n===null||n===undefined||n===""||isNaN(n)) return "—"; return "$" + Number(n).toLocaleString("en-US"); };
+  var toastTimer = null;
+  function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},3800); }
+  function firstVal(){ for(var i=0;i<arguments.length;i++){ if(arguments[i]!==null&&arguments[i]!==undefined&&arguments[i]!=="") return arguments[i]; } return ""; }
+
+  var params = new URLSearchParams(window.location.search);
+  var appId = params.get("app") || "";
+  var token = params.get("t") || "";
+  var appData = null;
+  var cSigMode = "draw", cHasDrawn = false;
+
+  function showError(){
+    $("loadError").style.display = "block";
+    $("applyMain").style.display = "none";
+    window.scrollTo(0, 0);
+  }
+
+  function setupForm(app){
+    appData = app;
+    var prefill = app.prefill || {};
+    var form = app.form || {};
+    var biz = firstVal(app.clientBiz, prefill.biz, prefill.businessName, form.biz);
+    var owner = firstVal(app.clientOwner, prefill.owner, prefill.ownerName, form.owner);
+    var email = firstVal(prefill.email, form.email);
+    var phone = firstVal(prefill.phone, form.phone);
+    var state = firstVal(prefill.state, form.state);
+    var industry = firstVal(prefill.industry, form.industry);
+    var revenue = firstVal(prefill.revenue, form.revenue);
+    var amount = firstVal(app.amount, prefill.amount, form.amount);
+    var purpose = firstVal(app.purpose, form.purpose);
+
+    $("clientSummary").innerHTML = '<div class="card" style="margin-bottom:0"><h3 style="font-size:17px">Application #' + esc(app.id) + '</h3>' +
+      '<p class="sub" style="margin-bottom:0">' + esc(biz || "—") + (owner ? ' · ' + esc(owner) : "") + '<br>' +
+      esc(app.product || "Merchant Cash Advance") + ' · Amount requested: <strong style="color:var(--ink)">' + fmtMoney(amount) + '</strong></p></div>';
+
+    $("cfBiz").value = biz;
+    $("cfDba").value = firstVal(form.dba);
+    $("cfEntity").value = firstVal(form.entity);
+    $("cfAddress").value = firstVal(form.address);
+    $("cfCity").value = firstVal(form.city);
+    $("cfState").value = state;
+    $("cfZip").value = firstVal(form.zip);
+    $("cfBizPhone").value = firstVal(form.bizPhone);
+    $("cfEin").value = firstVal(form.ein);
+    $("cfStart").value = firstVal(form.startDate);
+    $("cfIndustry").value = industry;
+    $("cfWebsite").value = firstVal(form.website);
+    $("cfRealEstate").value = firstVal(form.realEstate);
+    $("cfOwner").value = owner;
+    $("cfTitle2").value = firstVal(form.title);
+    $("cfOwnership").value = firstVal(form.ownership);
+    $("cfOwnerAddress").value = firstVal(form.ownerAddress);
+    $("cfOwnerCity").value = firstVal(form.ownerCity);
+    $("cfOwnerState").value = firstVal(form.ownerState);
+    $("cfOwnerZip").value = firstVal(form.ownerZip);
+    $("cfPhone").value = phone;
+    $("cfEmail").value = email;
+    if(amount) $("cfAmount").value = amount;
+    if(revenue) $("cfRevenue").value = revenue;
+    $("cfPurpose").value = purpose;
+    $("cSignerName").value = owner;
+    var months = (String(state).toUpperCase() === "CA" || String(state).toUpperCase() === "NY") ? 4 : 3;
+    $("clientDocNote").textContent = "After signing, Quick Funds Capital will also need your last " + months + " months of bank statements" + (months === 4 ? " (California / New York rule)" : "") + ", a photo of your driver's license, and a voided check — your QFC contact will tell you how to send those.";
+    $("applyMain").style.display = "block";
+    requestAnimationFrame(cSetupCanvas);
+    window.scrollTo(0, 0);
+  }
+
+  function showAlreadySigned(app){
+    appData = app;
+    $("applyMain").style.display = "block";
+    $("clientAppForm").style.display = "none";
+    var panel = $("clientSuccess");
+    panel.querySelector(".big").textContent = "✓ Application already signed";
+    panel.querySelectorAll("p")[0].textContent = "This application has already been signed and is saved in the Quick Funds Capital portal. Download your signed copy below.";
+    panel.querySelectorAll("p")[1].textContent = "Questions? Call Quick Funds Capital at 754-280-2842.";
+    panel.classList.add("show");
+    panel.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  /* ---------- Signature: draw / type ---------- */
+  function setCSigMode(mode){
+    cSigMode = mode;
+    $("cTabDraw").setAttribute("aria-selected", mode === "draw" ? "true" : "false");
+    $("cTabType").setAttribute("aria-selected", mode === "type" ? "true" : "false");
+    $("cDrawPane").style.display = mode === "draw" ? "block" : "none";
+    $("cTypePane").style.display = mode === "type" ? "block" : "none";
+    if(mode === "draw") requestAnimationFrame(cSetupCanvas);
+  }
+  $("cTabDraw").addEventListener("click", function(){ setCSigMode("draw"); });
+  $("cTabType").addEventListener("click", function(){ setCSigMode("type"); });
+  $("cTypeSigInput").addEventListener("input", function(){ $("cTypePreview").textContent = this.value.trim() || "Your signature"; });
+
+  var cCanvas = $("cSigCanvas"), cCtx = null, cDrawing = false, cLastPt = null;
+  function cSetupCanvas(){
+    if(!cCanvas || $("cDrawPane").style.display === "none") return;
+    var ratio = window.devicePixelRatio || 1;
+    var rect = cCanvas.getBoundingClientRect();
+    if(rect.width < 10) return;
+    var prev = cHasDrawn ? cCanvas.toDataURL() : null;
+    cCanvas.width = Math.round(rect.width * ratio);
+    cCanvas.height = Math.round(190 * ratio);
+    cCtx = cCanvas.getContext("2d");
+    cCtx.scale(ratio, ratio);
+    cCtx.lineWidth = 2.6; cCtx.lineCap = "round"; cCtx.lineJoin = "round"; cCtx.strokeStyle = "#173a5e";
+    if(prev){ var img = new Image(); img.onload = function(){ cCtx.drawImage(img, 0, 0, rect.width, 190); }; img.src = prev; }
+  }
+  function cCanvasPt(e){ var r = cCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  cCanvas.addEventListener("pointerdown", function(e){ e.preventDefault(); if(!cCtx) cSetupCanvas(); cDrawing = true; cLastPt = cCanvasPt(e); cCanvas.setPointerCapture(e.pointerId); });
+  cCanvas.addEventListener("pointermove", function(e){ if(!cDrawing || !cCtx) return; var p = cCanvasPt(e); cCtx.beginPath(); cCtx.moveTo(cLastPt.x, cLastPt.y); cCtx.lineTo(p.x, p.y); cCtx.stroke(); cLastPt = p; cHasDrawn = true; });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function(ev){ cCanvas.addEventListener(ev, function(){ cDrawing = false; }); });
+  $("cClearSig").addEventListener("click", function(){ if(cCtx){ var r = cCanvas.getBoundingClientRect(); cCtx.clearRect(0, 0, r.width, 190); } cHasDrawn = false; });
+  window.addEventListener("resize", function(){ if($("applyMain").style.display !== "none") cSetupCanvas(); });
+
+  /* ---------- Submit ---------- */
+  $("clientAppForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var err = $("clientErr"); err.classList.remove("show");
+    if(!appData){ err.textContent = "This link is missing its application details — please ask Quick Funds Capital to resend your link."; err.classList.add("show"); return; }
+    var name = $("cSignerName").value.trim();
+    if(!name){ err.textContent = "Please print your full legal name."; err.classList.add("show"); return; }
+    var sigData = null;
+    if(cSigMode === "draw"){
+      if(!cHasDrawn){ err.textContent = "Please draw your signature in the box — or switch to “Type it” above."; err.classList.add("show"); return; }
+      sigData = cCanvas.toDataURL("image/png");
+    } else {
+      if($("cTypeSigInput").value.trim().toLowerCase() !== name.toLowerCase()){ err.textContent = "Your typed signature must match the printed legal name above."; err.classList.add("show"); return; }
+      sigData = name;
+    }
+    if(!$("cConsent").checked){ err.textContent = "Please tick the authorization box to complete your signature."; err.classList.add("show"); return; }
+    var formData = {
+      biz: $("cfBiz").value.trim(), dba: $("cfDba").value.trim(), entity: $("cfEntity").value,
+      address: $("cfAddress").value.trim(), city: $("cfCity").value.trim(), state: $("cfState").value.trim().toUpperCase(),
+      zip: $("cfZip").value.trim(), bizPhone: $("cfBizPhone").value.trim(), ein: $("cfEin").value.trim(),
+      startDate: $("cfStart").value.trim(), industry: $("cfIndustry").value.trim(), website: $("cfWebsite").value.trim(),
+      realEstate: $("cfRealEstate").value,
+      owner: $("cfOwner").value.trim(), title: $("cfTitle2").value.trim(), ownership: $("cfOwnership").value,
+      ownerAddress: $("cfOwnerAddress").value.trim(), ownerCity: $("cfOwnerCity").value.trim(),
+      ownerState: $("cfOwnerState").value.trim().toUpperCase(), ownerZip: $("cfOwnerZip").value.trim(),
+      phone: $("cfPhone").value.trim(), email: $("cfEmail").value.trim(),
+      amount: $("cfAmount").value ? Number($("cfAmount").value) : null,
+      revenue: $("cfRevenue").value ? Number($("cfRevenue").value) : null,
+      purpose: $("cfPurpose").value.trim(), signerName: name
+    };
+    var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    fetch("/api/public/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ app: appId, t: token, form: formData, signature: { method: cSigMode, data: sigData }, consent: true })
+    }).then(function(res){
+      if(!res.ok) throw new Error("Submit failed (" + res.status + ")");
+      return res.json().catch(function(){ return {}; });
+    }).then(function(){
+      $("clientAppForm").style.display = "none";
+      $("clientSuccess").classList.add("show");
+      $("clientSuccess").scrollIntoView({ behavior: "smooth", block: "center" });
+      toast("Application signed — thank you.");
+    }).catch(function(){
+      err.textContent = "Something went wrong sending your application — please check your connection and try again, or call Quick Funds Capital at 754-280-2842.";
+      err.classList.add("show");
+      btn.disabled = false;
+    });
+  });
+
+  $("clientDlSignedBtn").addEventListener("click", function(){
+    if(!appId || !token){ toast("Submit your application first, then download your signed copy."); return; }
+    fetch("/api/public/download?app=" + encodeURIComponent(appId) + "&t=" + encodeURIComponent(token)).then(function(res){
+      if(!res.ok) throw new Error("Download failed (" + res.status + ")");
+      return res.blob();
+    }).then(function(blob){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Signed_Application_" + appId + ".html";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      toast("Signed application downloaded — it opens in any browser and prints to PDF.");
+    }).catch(function(){
+      toast("Couldn't download your signed copy yet — please try again or call Quick Funds Capital at 754-280-2842.");
+    });
+  });
+
+  /* ---------- Init: load prefill ---------- */
+  if(!appId || !token){
+    showError();
+  } else {
+    fetch("/api/public/application?app=" + encodeURIComponent(appId) + "&t=" + encodeURIComponent(token)).then(function(res){
+      if(!res.ok) throw new Error("Invalid link (" + res.status + ")");
+      return res.json();
+    }).then(function(data){
+      var app = (data && data.application) || null;
+      if(!app || !app.id) throw new Error("Invalid link");
+      if(app.status === "signed") showAlreadySigned(app);
+      else setupForm(app);
+    }).catch(function(){ showError(); });
+  }
+})();
+</script>
+</body>
+</html>

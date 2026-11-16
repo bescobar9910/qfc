@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>QFC Admin and Signing Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  :root{
+    --bg:#edf0f2; --surface:#ffffff; --surface2:#f6f8f9; --ink:#132433; --muted:#5b6d7d;
+    --navy:#0b2a44; --navy2:#12395c; --accent:#0d7a5c; --accent-ink:#ffffff;
+    --gold:#a98748; --line:#d7dee4; --danger:#b42318; --warn-bg:#fdf3e3; --warn-ink:#7a4b12;
+    --ok-bg:#e6f4ee; --ok-ink:#0d6a4e; --pill-bg:#e8eef3; --shadow:0 10px 30px rgba(11,42,68,.10);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a141f; --surface:#112233; --surface2:#0d1c2c; --ink:#e9f0f5; --muted:#9db0c0;
+      --navy:#0b2a44; --navy2:#16406a; --accent:#2cb78d; --accent-ink:#06231a;
+      --line:#243a4f; --warn-bg:#3a2c14; --warn-ink:#f0c883; --ok-bg:#123528; --ok-ink:#7fd8b6;
+      --pill-bg:#1b3047; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.5}
+  h1,h2,h3,.display{font-family:"Archivo",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+  a{color:var(--accent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 56px}
+  /* ---------- Login ---------- */
+  #loginView{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:22px 16px;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 62%,#0d4d3a 130%)}
+  .login-card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);max-width:430px;width:100%;padding:34px 30px 30px}
+  .brandline{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .mark{width:46px;height:46px;border-radius:11px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Archivo";font-weight:800;font-size:19px;flex:none}
+  .mark span{color:#d8b878}
+  .brandline .bname{font-family:"Archivo";font-weight:800;font-size:17px;line-height:1.15;color:var(--ink)}
+  .brandline .bsub{font-size:12.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .login-card h1{font-size:26px;margin-bottom:6px}
+  .login-card p.lede{color:var(--muted);margin:0 0 20px;font-size:15px}
+  label.f{display:block;font-weight:600;font-size:13.5px;margin:0 0 6px}
+  .field{margin-bottom:16px}
+  input[type=text],input[type=email],input[type=tel],input[type=number],input[type=password],select,textarea{
+    width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;min-height:44px}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-gold{background:var(--gold);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-block{width:100%}
+  .hint{font-size:13px;color:var(--muted);margin-top:12px}
+  .err{display:none;background:#fdecea;color:var(--danger);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px;font-weight:600}
+  .err.show{display:block}
+  /* ---------- App shell ---------- */
+  #appView{display:none}
+  .topbar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+  .topbar-in{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .topbar .mark{background:rgba(255,255,255,.12);width:40px;height:40px;font-size:16px}
+  .topbar .bname{font-family:"Archivo";font-weight:800;font-size:16px;line-height:1.1}
+  .topbar .bsub{font-size:11.5px;opacity:.75;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .spacer{flex:1}
+  .top-contact{font-size:13px;opacity:.9;text-align:right;line-height:1.35}
+  .lockbtn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:8px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+  nav.tabs{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:65px;z-index:19}
+  .tabs-in{max-width:1180px;margin:0 auto;padding:0 12px;display:flex;gap:2px;flex-wrap:wrap}
+  .tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;font:inherit;font-weight:600;font-size:15px;color:var(--muted);padding:13px 14px;cursor:pointer;white-space:nowrap;min-height:48px}
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+  .tab .count{background:var(--pill-bg);border-radius:999px;font-size:12px;padding:1px 8px;margin-left:6px;font-weight:700}
+  .view{display:none;padding-top:26px}
+  .view.active{display:block}
+  .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .view-head h2{font-size:27px}
+  .view-head p{color:var(--muted);margin:4px 0 0;max-width:62ch}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .stat .num{font-family:"Archivo";font-size:34px;font-weight:800;line-height:1}
+  .stat .lbl{color:var(--muted);font-size:13.5px;font-weight:600;margin-top:6px}
+  .grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:16px}
+  .card h3{font-size:18px;margin-bottom:6px}
+  .card .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:30px 22px;text-align:center;color:var(--muted)}
+  .empty strong{color:var(--ink);display:block;font-size:17px;margin-bottom:4px;font-family:"Archivo"}
+  .actions-row{display:flex;gap:10px;flex-wrap:wrap}
+  /* activity */
+  .activity{list-style:none;margin:0;padding:0}
+  .activity li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;display:flex;gap:10px;justify-content:space-between}
+  .activity li:last-child{border-bottom:0}
+  .activity time{color:var(--muted);font-size:12.5px;white-space:nowrap;padding-top:2px}
+  /* forms */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-grid .full{grid-column:1/-1}
+  .req{color:var(--danger)}
+  /* clients */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .toolbar .search{flex:1;min-width:200px}
+  .client-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+  .client-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .avatar{width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Archivo";font-weight:800;font-size:17px;flex:none}
+  .client-top h3{font-size:19px}
+  .client-meta{color:var(--muted);font-size:14px}
+  .client-top .spacer{flex:1}
+  .amount{text-align:right}
+  .amount .a{font-family:"Archivo";font-weight:800;font-size:20px}
+  .amount .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .pill{display:inline-block;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;background:var(--pill-bg);color:var(--ink)}
+  .pill.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .docs{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .docs h4{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .doc-row{display:flex;align-items:center;gap:10px;padding:7px 0;flex-wrap:wrap}
+  .doc-row .dname{flex:1;min-width:180px;font-size:14.5px}
+  .doc-toggle{border:1.5px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
+  .doc-toggle.received{background:var(--ok-bg);color:var(--ok-ink);border-color:transparent}
+  /* applications */
+  .app-row{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .app-row .id{font-family:"Archivo";font-weight:800}
+  .app-row .meta{color:var(--muted);font-size:14px}
+  .app-row .spacer{flex:1}
+  .sig-thumb{height:44px;max-width:150px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+  .sig-thumb-text{font-family:"Caveat",cursive;font-size:26px;color:#173a5e;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 12px;line-height:44px}
+  /* document preview */
+  .docpaper{background:#fff;color:#1c2b3a;border:1px solid var(--line);border-radius:8px;padding:34px 36px;box-shadow:var(--shadow);font-size:14.5px}
+  .docpaper .letterhead{border-bottom:3px solid #0b2a44;padding-bottom:14px;margin-bottom:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .docpaper .letterhead .co{font-family:"Archivo";font-weight:800;font-size:20px;color:#0b2a44}
+  .docpaper .letterhead .co small{display:block;font-family:"Public Sans";font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5b6d7d}
+  .docpaper table{width:100%;border-collapse:collapse;margin:12px 0}
+  .docpaper td,.docpaper th{border:1px solid #d7dee4;padding:8px 10px;text-align:left;vertical-align:top}
+  .docpaper th{background:#f0f3f5;width:38%;font-weight:600}
+  .docpaper h4{font-family:"Archivo";margin:18px 0 6px;font-size:15px;color:#0b2a44}
+  .docpaper p{margin:0 0 9px}
+  .sigline{margin-top:26px;border-top:1px solid #d7dee4;padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .sigbox{min-height:64px;display:flex;align-items:flex-end}
+  .sigbox img{max-height:64px;max-width:100%}
+  .sigbox .typed{font-family:"Caveat",cursive;font-size:38px;color:#173a5e;line-height:1}
+  .sigcap{border-top:1.5px solid #1c2b3a;font-size:12px;color:#5b6d7d;padding-top:5px;margin-top:4px}
+  /* signing */
+  .sign-layout{display:grid;grid-template-columns:1.2fr .9fr;gap:16px;align-items:start}
+  .sig-tabs{display:flex;gap:8px;margin-bottom:12px}
+  .sig-tab{flex:1;border:1.5px solid var(--line);background:var(--surface2);border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer;color:var(--muted);min-height:44px}
+  .sig-tab[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  #sigCanvas{width:100%;height:190px;border:1.5px dashed var(--muted);border-radius:12px;background:#fff;touch-action:none;display:block;cursor:crosshair}
+  .type-preview{font-family:"Caveat",cursive;font-size:44px;color:#173a5e;background:#fff;border:1.5px dashed var(--muted);border-radius:12px;min-height:90px;display:flex;align-items:center;padding:8px 18px;margin-top:10px;overflow:hidden}
+  @media (prefers-color-scheme: dark){ .type-preview,#sigCanvas{color:#173a5e} .type-preview{background:#fff} }
+  .consent{display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0;cursor:pointer}
+  .consent input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--accent)}
+  .consent span{font-size:14.5px}
+  .success-panel{display:none;background:var(--ok-bg);color:var(--ok-ink);border-radius:var(--radius);padding:26px;text-align:center}
+  .success-panel.show{display:block}
+  .success-panel .big{font-family:"Archivo";font-size:22px;font-weight:800;margin-bottom:6px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:22px;background:var(--navy);color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer.foot{color:var(--muted);font-size:13px;text-align:center;padding:10px 18px 30px}
+  @media (max-width:860px){
+    .stats{grid-template-columns:1fr 1fr}
+    .grid2,.sign-layout{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .docpaper{padding:24px 18px}
+    .sigline{grid-template-columns:1fr}
+    .top-contact{display:none}
+    .topbar{position:static}
+    nav.tabs{top:0}
+    .tab{padding:13px 10px;font-size:14.5px}
+    .amount{text-align:left}
+  }
+  /* client link flow */
+  .linkbox{display:none;background:var(--surface);border:1.5px solid var(--gold);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px}
+  .linkbox.show{display:block}
+  .linkbox textarea{font-size:13.5px;word-break:break-all;background:var(--surface2)}
+  .client-hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 62%,#0d4d3a 130%);color:#fff;padding:26px 0 22px}
+  .client-hero .wrap{padding-bottom:0}
+  .client-hero h1{font-size:28px;margin:10px 0 6px}
+  .client-hero p{margin:0;opacity:.88;max-width:62ch}
+  .prefill-note{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600;margin-bottom:16px}
+  @media print{ .topbar,nav.tabs,.no-print{display:none!important} body{background:#fff} }
+
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="loginView" aria-label="Admin sign in">
+  <div class="login-card">
+    <div class="brandline">
+      <div class="mark">QF<span>C</span></div>
+      <div>
+        <div class="bname">Quick Funds Capital</div>
+        <div class="bsub">Admin Portal</div>
+      </div>
+    </div>
+    <h1>Admin sign-in</h1>
+    <p class="lede">Track clients, build their files, create applications, and collect signed copies — all in one place.</p>
+    <div class="err" id="loginErr" role="alert"></div>
+    <form id="loginForm">
+      <div class="field">
+        <label class="f" for="loginName">Admin name</label>
+        <input type="text" id="loginName" value="Bryan Escobar" autocomplete="name">
+      </div>
+      <div class="field">
+        <label class="f" for="loginPass">Passcode</label>
+        <input type="password" id="loginPass" autocomplete="current-password" inputmode="numeric" placeholder="Enter passcode">
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Unlock dashboard →</button>
+      <p class="hint">Enter the admin passcode set in the Vercel dashboard.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="appView">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="mark">QF<span style="color:#d8b878">C</span></div>
+      <div>
+        <div class="bname">Quick Funds Capital</div>
+        <div class="bsub">Admin &amp; Signing Portal</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="top-contact">customerservice@quickfundscapital.com<br>754-280-2842</div>
+      <button class="lockbtn" id="lockBtn" type="button">Lock portal</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Portal sections">
+    <div class="tabs-in" role="tablist">
+      <button class="tab" role="tab" data-view="dashboard" aria-selected="true">Dashboard</button>
+      <button class="tab" role="tab" data-view="clients" aria-selected="false">Clients<span class="count" id="tabClientCount">0</span></button>
+      <button class="tab" role="tab" data-view="applications" aria-selected="false">Applications<span class="count" id="tabAppCount">0</span></button>
+      <button class="tab" role="tab" data-view="signing" aria-selected="false">Client Signing Page</button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <!-- ========== DASHBOARD ========== -->
+    <section class="view active" id="view-dashboard">
+      <div class="view-head">
+        <div>
+          <h2 id="dashGreeting">Dashboard</h2>
+          <p>Your client pipeline at a glance — who needs documents, whose application is out for signature, and what's signed and ready to download.</p>
+        </div>
+        <div class="actions-row no-print">
+          <button class="btn btn-ghost" data-goto="clients" data-focus="clientFormCard">+ New client</button>
+          <button class="btn btn-navy" data-goto="applications" data-focus="appFormCard">+ New application</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num" id="statClients">0</div><div class="lbl">Clients tracked</div></div>
+        <div class="stat"><div class="num" id="statApps">0</div><div class="lbl">Applications created</div></div>
+        <div class="stat"><div class="num" id="statPending">0</div><div class="lbl">Awaiting signature</div></div>
+        <div class="stat"><div class="num" id="statSigned">0</div><div class="lbl">Signed — ready to download</div></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Recent activity</h3>
+          <p class="sub">Recent clients and applications from the portal, newest first.</p>
+          <div class="empty" id="activityEmpty"><strong>Nothing yet</strong>Add your first client to start a file.</div>
+          <ul class="activity" id="activityList"></ul>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Standard client file</h3>
+            <p class="sub">What every client file needs before funding:</p>
+            <ul style="margin:0;padding-left:20px">
+              <li><strong>3 months</strong> of bank statements</li>
+              <li><strong>4 months</strong> if the client is in <strong>California or New York</strong></li>
+              <li>Photo of driver's license</li>
+              <li>Voided check</li>
+              <li>Signed application</li>
+            </ul>
+            <p class="sub" style="margin-top:12px">The portal applies the 4-month rule automatically when you add a CA or NY client.</p>
+          </div>
+          <div class="card">
+            <h3>Send a client their application link</h3>
+            <p class="sub" style="margin-bottom:10px">1. Create a client file and an application — whatever you fill in is <strong>prefilled</strong> for the client.<br>2. In <strong>Applications</strong>, tap <strong>Client link</strong> and copy the link.<br>3. Text or email that link to the client. They open it — no sign-in needed — finish the merchant application, and sign it.<br>4. When they submit, their completed signed application appears here automatically — no import needed.</p>
+            <button class="btn btn-primary" data-goto="applications">Go to Applications →</button>
+          </div>
+          <div class="card" id="backupCard">
+            <h3>Saved data &amp; backup</h3>
+            <p class="sub">Clients, applications, statuses, document checklists, and signed applications save automatically in the portal and are available from any device. Export a backup file regularly.</p>
+            <p class="sub" id="saveStatus" style="font-weight:600;color:var(--ink)">Saved in the portal.</p>
+            <div class="actions-row">
+              <button class="btn btn-navy" id="exportBackupBtn" type="button">⬇ Export backup</button>
+              <button class="btn btn-ghost" id="importBackupBtn" type="button">Import backup</button>
+              <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" aria-label="Import backup file">
+            </div>
+            <p class="hint">Importing a backup replaces everything currently saved in the portal with the backup's contents. Export first if you want to keep what you have.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== CLIENTS ========== -->
+    <section class="view" id="view-clients">
+      <div class="view-head">
+        <div>
+          <h2>Clients</h2>
+          <p>One file per client: contact details, funding request, pipeline status, and their document checklist.</p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="toolbar no-print">
+            <input class="search" type="text" id="clientSearch" placeholder="Search by business, owner, or email…" aria-label="Search clients">
+            <select id="clientFilter" aria-label="Filter by status" style="width:auto;min-width:170px">
+              <option value="">All statuses</option>
+              <option>New Lead</option><option>Documents Pending</option><option>In Review</option>
+              <option>Application Sent</option><option>Signed</option><option>Funded</option>
+            </select>
+          </div>
+          <div id="clientList"></div>
+          <div class="empty" id="clientEmpty"><strong>No clients yet</strong>Use the form to create your first client file. Their document checklist is built automatically — including the 4-month bank statement rule for California and New York.</div>
+        </div>
+
+        <div class="card" id="clientFormCard">
+          <h3>Create a client file</h3>
+          <p class="sub">Fields marked <span class="req">*</span> are required.</p>
+          <form id="clientForm">
+            <div class="form-grid">
+              <div class="field full"><label class="f" for="cBiz">Business name <span class="req">*</span></label><input type="text" id="cBiz" required placeholder="e.g. Sunshine Auto Repair LLC"></div>
+              <div class="field full"><label class="f" for="cOwner">Owner full name <span class="req">*</span></label><input type="text" id="cOwner" required placeholder="e.g. Maria Gonzalez"></div>
+              <div class="field"><label class="f" for="cEmail">Email</label><input type="email" id="cEmail" placeholder="owner@business.com"></div>
+              <div class="field"><label class="f" for="cPhone">Phone</label><input type="tel" id="cPhone" placeholder="(555) 555-5555"></div>
+              <div class="field"><label class="f" for="cState">Business state</label>
+                <select id="cState">
+                  <option value="">Select…</option>
+                  <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option>
+                </select>
+              </div>
+              <div class="field"><label class="f" for="cIndustry">Industry</label><input type="text" id="cIndustry" placeholder="e.g. Restaurant, Trucking"></div>
+              <div class="field"><label class="f" for="cRevenue">Monthly revenue ($)</label><input type="number" id="cRevenue" min="0" step="100" placeholder="50000"></div>
+              <div class="field"><label class="f" for="cAmount">Amount requested ($)</label><input type="number" id="cAmount" min="0" step="500" placeholder="75000"></div>
+              <div class="field full"><label class="f" for="cStatus">Pipeline status</label>
+                <select id="cStatus"><option>New Lead</option><option>Documents Pending</option><option>In Review</option><option>Application Sent</option><option>Signed</option><option>Funded</option></select>
+              </div>
+              <div class="field full"><label class="f" for="cNotes">Notes</label><textarea id="cNotes" rows="2" placeholder="Anything to remember about this client…"></textarea></div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Create client file</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== APPLICATIONS ========== -->
+    <section class="view" id="view-applications">
+      <div class="view-head">
+        <div>
+          <h2>Applications</h2>
+          <p>Create an application for a client, then tap <strong>Client link</strong> to send them a link with your entries prefilled — they fill out the rest and sign. Or sign with them in person on the Client Signing Page tab. Signed copies save here, ready to download.</p>
+        </div>
+      </div>
+
+      <div class="linkbox" id="linkBox" aria-live="polite">
+        <h3 style="font-size:18px;margin-bottom:6px">Client link — <span id="linkBoxAppId"></span></h3>
+        <p class="sub" style="color:var(--muted);font-size:14px;margin:0 0 12px">Send this link to your client. It opens their merchant application with everything you entered already filled in — they finish the rest and sign. The link carries a secure token for that client only, so send it only to that client.</p>
+        <div class="field"><label class="f" for="linkBase">Portal web address the link opens</label><input type="text" id="linkBase" value="https://www.quickfundscapital.com/apply.html"></div>
+        <div class="field"><label class="f" for="linkOutput">Your client's link</label><textarea id="linkOutput" rows="4" readonly></textarea></div>
+        <div class="actions-row">
+          <button class="btn btn-primary" id="copyLinkBtn" type="button">Select the link text</button>
+          <button class="btn btn-ghost" id="closeLinkBtn" type="button">Close</button>
+        </div>
+        <p class="hint" id="copyLinkStatus">Tap “Select the link text,” then copy it (press and hold on a phone) and paste it into a text or email to your client.</p>
+      </div>
+
+      <div class="card no-print">
+        <h3>When a client submits through their link</h3>
+        <p class="sub">Their completed signed application appears here automatically — no import needed.</p>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div id="appList"></div>
+          <div class="empty" id="appEmpty"><strong>No applications yet</strong>Create one from a client file using the form. It will be ready for the client to sign right away.</div>
+          <div id="appPreviewWrap" style="margin-top:18px"></div>
+        </div>
+
+        <div class="card" id="appFormCard">
+          <h3>Create an application</h3>
+          <p class="sub">Generates a Quick Funds Capital funding application the client can review and sign.</p>
+          <form id="appForm">
+            <div class="field"><label class="f" for="aClient">Client <span class="req">*</span></label>
+              <select id="aClient" required><option value="">Add a client first…</option></select>
+            </div>
+            <div class="field"><label class="f" for="aAmount">Funding amount requested ($) <span class="req">*</span></label><input type="number" id="aAmount" min="1000" step="500" required placeholder="75000"></div>
+            <div class="field"><label class="f" for="aProduct">Product</label>
+              <select id="aProduct"><option>Merchant Cash Advance</option><option>Revenue-Based Funding</option><option>Business Line of Credit</option><option>Equipment Financing</option></select>
+            </div>
+            <div class="field"><label class="f" for="aPurpose">Use of funds</label><input type="text" id="aPurpose" placeholder="e.g. Inventory, payroll, expansion"></div>
+            <div class="field"><label class="f" for="aTime">Time in business</label>
+              <select id="aTime"><option>Under 6 months</option><option>6–12 months</option><option>1–2 years</option><option>2–5 years</option><option>5+ years</option></select>
+            </div>
+            <button class="btn btn-navy btn-block" type="submit">Generate application</button>
+            <p class="hint">The application appears in the list with status <strong>Awaiting signature</strong>. Use <strong>Client link</strong> on it to send the client their prefilled application, or open the Client Signing Page tab to sign together in person. Anything you enter here — plus the client's name, contact details, revenue, and requested amount from their client file — is prefilled in their link.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SIGNING ========== -->
+    <section class="view" id="view-signing">
+      <div class="view-head">
+        <div>
+          <h2>Client signing page</h2>
+          <p>Use this page to sign together in person. To send the application to a client instead, use <strong>Client link</strong> in Applications — it opens a fuller application page where they fill out the remaining merchant-application fields themselves and sign.</p>
+        </div>
+      </div>
+
+      <div id="signEmpty" class="empty" style="display:none"><strong>No application is waiting for a signature</strong>Create an application first — then it will appear here for the client to sign.<br><br><button class="btn btn-navy" data-goto="applications">Go to Applications →</button></div>
+
+      <div id="signMain">
+        <div class="card" style="border-color:var(--gold)">
+          <div class="field" style="margin-bottom:0">
+            <label class="f" for="signAppSelect">Application to sign</label>
+            <select id="signAppSelect"></select>
+          </div>
+        </div>
+
+        <div class="sign-layout">
+          <div id="signDocWrap"></div>
+
+          <div class="card">
+            <h3>Sign your application</h3>
+            <p class="sub">Quick Funds Capital LLC · Merchant cash advance application &amp; authorization</p>
+            <form id="signForm">
+              <div class="field"><label class="f" for="sName">Print full legal name <span class="req">*</span></label><input type="text" id="sName" required autocomplete="name"></div>
+              <div class="field"><label class="f" for="sTitle">Title</label><input type="text" id="sTitle" placeholder="Owner / Member / President"></div>
+              <div class="field"><label class="f">Your signature <span class="req">*</span></label>
+                <div class="sig-tabs" role="tablist" aria-label="Signature method">
+                  <button type="button" class="sig-tab" id="tabDraw" aria-selected="true">✍ Draw it</button>
+                  <button type="button" class="sig-tab" id="tabType" aria-selected="false">Type it</button>
+                </div>
+                <div id="drawPane">
+                  <canvas id="sigCanvas" width="640" height="380" aria-label="Draw your signature"></canvas>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+                    <span class="hint" style="margin:0">Sign inside the box with mouse or finger.</span>
+                    <button type="button" class="btn btn-ghost" id="clearSig" style="min-height:40px;padding:7px 14px">Clear</button>
+                  </div>
+                </div>
+                <div id="typePane" style="display:none">
+                  <input type="text" id="typeSigInput" placeholder="Type your full name…" aria-label="Type your signature">
+                  <div class="type-preview" id="typePreview">Your signature</div>
+                </div>
+              </div>
+              <label class="consent">
+                <input type="checkbox" id="sConsent">
+                <span>I agree to sign this application electronically, and I authorize Quick Funds Capital LLC and its partners to review my business and credit information and contact me about funding. I confirm the information in this application is true and complete.</span>
+              </label>
+              <div class="err" id="signErr" role="alert"></div>
+              <button class="btn btn-primary btn-block" type="submit" style="font-size:16.5px;padding:14px">Sign &amp; submit application ✓</button>
+              <p class="hint">Signed <span id="signToday"></span> · Your signed application is saved in the Quick Funds Capital portal. Download your signed copy below. Questions? Call 754-280-2842.</p>
+            </form>
+            <div class="success-panel" id="signSuccess">
+              <div class="big">✓ Application signed</div>
+              <p style="margin:0 0 14px">Thank you — your signed application is complete and saved in the Quick Funds Capital portal. Download your signed copy below. Quick Funds Capital now has it on file.</p>
+              <div class="actions-row" style="justify-content:center">
+                <button class="btn btn-navy" id="clientDownloadBtn" type="button">Download my signed copy</button>
+                <button class="btn btn-ghost" data-goto="applications" type="button">Back to admin →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+  <footer class="foot">Quick Funds Capital LLC · customerservice@quickfundscapital.com · 754-280-2842</footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var state = { clients: [], applications: [], adminName: "Bryan Escobar", tokens: {}, lastSignedAppId: null };
+  var $ = function(id){ return document.getElementById(id); };
+  var fmtMoney = function(n){ if(n===null||n===undefined||n===""||isNaN(n)) return "—"; return "$" + Number(n).toLocaleString("en-US"); };
+  var todayStr = function(){ return new Date().toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"}); };
+  var nowTime = function(){ return new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}); };
+  var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); };
+  var fmtDateShort = function(v){ if(!v) return ""; var d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); };
+  var fmtDateTime = function(v){ if(!v) return ""; var d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); };
+  var toastTimer = null;
+  function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},3800); }
+  function markSaved(){ var el=$("saveStatus"); if(el) el.textContent = "Saved in the portal · " + new Date().toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }
+  function initials(name){ var p=String(name||"?").trim().split(/\s+/); return ((p[0]||"")[0]||"") + ((p[1]||"")[0]||""); }
+  function isSigned(app){ return !!app && (app.status === "signed" || app.signed === true); }
+  function sigMethod(app){ if(app.signature && app.signature.method) return app.signature.method; return app.sigType || app.sigMethod || "type"; }
+  function sigDataOf(app){ if(app.signature && app.signature.data) return app.signature.data; return app.sigData || ""; }
+  function signedNameOf(app){ return app.signedName || app.signerName || ""; }
+  function showLogin(){ $("loginView").style.display = "flex"; $("appView").style.display = "none"; var p=$("loginPass"); if(p) p.value=""; window.scrollTo(0,0); }
+  function showApp(){ $("loginView").style.display = "none"; $("appView").style.display = "block"; }
+
+  /* ---------- API helper (same-origin, cookie auth) ---------- */
+  function api(path, options){
+    options = options || {};
+    var init = { method: options.method || "GET", credentials: "same-origin", headers: { "Content-Type": "application/json" } };
+    if(options.body !== undefined) init.body = options.body;
+    return fetch(path, init).then(function(res){
+      if(res.status === 401){ showLogin(); var e = new Error("unauthorized"); e.code = 401; throw e; }
+      return res.text().then(function(text){
+        var data = null;
+        try{ data = text ? JSON.parse(text) : null; }catch(err){ data = null; }
+        if(!res.ok){
+          var msg = (data && (data.error || data.message)) || ("Request failed (" + res.status + ")");
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
+  }
+  function apiErrorToast(err, action){
+    if(err && err.code === 401) return; /* login view already shown */
+    toast("Couldn't " + action + ": " + (err && err.message ? err.message : "please try again."));
+  }
+
+  /* ---------- Login / session ---------- */
+  $("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var pass = $("loginPass").value.trim();
+    var err = $("loginErr");
+    if(pass.length < 4){ err.textContent = "Enter a passcode of at least 4 characters to unlock the portal."; err.classList.add("show"); return; }
+    err.classList.remove("show");
+    var btn = e.target.querySelector("button[type=submit]");
+    btn.disabled = true;
+    api("/api/auth/login", { method: "POST", body: JSON.stringify({ passcode: pass }) }).then(function(){
+      state.adminName = $("loginName").value.trim() || "Admin";
+      $("dashGreeting").textContent = "Welcome back, " + state.adminName.split(" ")[0];
+      showApp();
+      toast("Welcome back, " + state.adminName.split(" ")[0] + " — portal unlocked.");
+      return loadData();
+    }).catch(function(err){
+      if(err && err.code === 401){ err.textContent = "That passcode isn't correct. Try again."; err.classList.add("show"); }
+      else { err.textContent = "Couldn't sign in: " + (err && err.message ? err.message : "please try again."); err.classList.add("show"); }
+    }).then(function(){ btn.disabled = false; });
+  });
+  $("lockBtn").addEventListener("click", function(){
+    api("/api/auth/logout", { method: "POST", body: JSON.stringify({}) }).catch(function(){ /* logout is best-effort */ });
+    showLogin();
+  });
+
+  /* ---------- Navigation ---------- */
+  function showView(name){
+    var tabs = document.querySelectorAll(".tab");
+    tabs.forEach(function(t){ t.setAttribute("aria-selected", t.getAttribute("data-view")===name ? "true":"false"); });
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
+    window.scrollTo({top:0, behavior:"smooth"});
+    if(name==="signing") renderSigning();
+  }
+  document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click", function(){ showView(t.getAttribute("data-view")); }); });
+  document.addEventListener("click", function(e){
+    var g = e.target.closest("[data-goto]");
+    if(g){ showView(g.getAttribute("data-goto")); var f=g.getAttribute("data-focus"); if(f){ setTimeout(function(){ var el=$(f); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },80); } }
+  });
+
+  /* ---------- Load + render all ---------- */
+  function loadData(){
+    return api("/api/clients").then(function(d){
+      state.clients = (d && d.clients) || [];
+      return api("/api/applications");
+    }).then(function(d){
+      state.applications = (d && d.applications) || [];
+      renderClients(); renderApplications(null); renderActivity(); renderStats();
+    }).catch(function(err){ apiErrorToast(err, "load portal data"); throw err; });
+  }
+  function renderStats(){
+    var pending = state.applications.filter(function(a){ return !isSigned(a); }).length;
+    var signed = state.applications.filter(function(a){ return isSigned(a); }).length;
+    $("statClients").textContent = state.clients.length;
+    $("statApps").textContent = state.applications.length;
+    $("statPending").textContent = pending;
+    $("statSigned").textContent = signed;
+    $("tabClientCount").textContent = state.clients.length;
+    $("tabAppCount").textContent = state.applications.length;
+  }
+  function renderActivity(){
+    var items = [];
+    state.clients.forEach(function(c){
+      items.push({ text: "Client file created: " + c.biz + " (" + requiredStatements(c) + " months of statements required)", at: c.createdAt || c.updatedAt });
+    });
+    state.applications.forEach(function(a){
+      var c = findClient(a.clientId);
+      items.push({ text: "Application #" + a.id + " created for " + (c ? c.biz : (a.clientBiz || "client")) + " — " + fmtMoney(a.amount), at: a.createdAt });
+      if(isSigned(a)) items.push({ text: "Application #" + a.id + " signed by " + signedNameOf(a), at: a.signedAt || a.updatedAt });
+    });
+    items.sort(function(x, y){ return new Date(y.at || 0) - new Date(x.at || 0); });
+    var list = $("activityList"); list.innerHTML = "";
+    $("activityEmpty").style.display = items.length ? "none" : "block";
+    items.slice(0, 10).forEach(function(a){
+      var li = document.createElement("li");
+      var timeEl = document.createElement("time"); timeEl.textContent = fmtDateTime(a.at);
+      var span = document.createElement("span"); span.textContent = a.text;
+      li.appendChild(span); li.appendChild(timeEl);
+      list.appendChild(li);
+    });
+  }
+
+  /* ---------- Clients ---------- */
+  function findClient(id){ return state.clients.find(function(c){ return c.id === id; }); }
+  function requiredStatements(client){ if(client.statementsRequired) return client.statementsRequired; return (client.state === "CA" || client.state === "NY") ? 4 : 3; }
+  function clientHasSignedApp(clientId){ return state.applications.some(function(a){ return a.clientId === clientId && isSigned(a); }); }
+  function docList(client){
+    return [
+      { key: "statements", label: "Bank statements — last " + requiredStatements(client) + " months" + (requiredStatements(client) === 4 ? " (CA/NY rule)" : "") },
+      { key: "license", label: "Driver's license photo" },
+      { key: "voided", label: "Voided check" },
+      { key: "signedApp", label: "Signed application", auto: true }
+    ];
+  }
+  function statusPill(status){
+    var cls = (status === "Signed" || status === "Funded") ? "pill ok" : (status === "New Lead" || status === "Documents Pending") ? "pill warn" : "pill";
+    return '<span class="' + cls + '">' + esc(status) + '</span>';
+  }
+  function renderClients(){
+    var q = $("clientSearch").value.trim().toLowerCase();
+    var f = $("clientFilter").value;
+    var list = $("clientList"); list.innerHTML = "";
+    var visible = state.clients.filter(function(c){
+      var hay = (c.biz + " " + c.owner + " " + (c.email || "")).toLowerCase();
+      return (!q || hay.indexOf(q) > -1) && (!f || c.status === f);
+    });
+    $("clientEmpty").style.display = state.clients.length ? "none" : "block";
+    if(state.clients.length && !visible.length){
+      list.innerHTML = '<div class="empty"><strong>No matches</strong>Try a different search or status filter.</div>';
+    }
+    visible.forEach(function(c){
+      var card = document.createElement("div"); card.className = "client-card";
+      var docs = c.docs || {};
+      var docsHtml = docList(c).map(function(d){
+        var received = d.auto ? clientHasSignedApp(c.id) : !!docs[d.key];
+        var btn = d.auto
+          ? '<span class="pill ' + (received ? "ok" : "") + '">' + (received ? "On file ✓" : "Waiting on signature") + '</span>'
+          : '<button type="button" class="doc-toggle ' + (received ? "received" : "") + '" data-doc="' + d.key + '" data-client="' + esc(c.id) + '">' + (received ? "Received ✓" : "Mark received") + '</button>';
+        return '<div class="doc-row"><span class="dname">' + esc(d.label) + '</span>' + btn + '</div>';
+      }).join("");
+      card.innerHTML =
+        '<div class="client-top"><div class="avatar">' + esc(initials(c.biz).toUpperCase()) + '</div>' +
+        '<div><h3>' + esc(c.biz) + '</h3><div class="client-meta">' + esc(c.owner) + (c.state ? ' · ' + esc(c.state) : "") + (c.industry ? ' · ' + esc(c.industry) : "") + '<br>' + esc(c.email || "") + (c.phone ? ' · ' + esc(c.phone) : "") + '</div></div>' +
+        '<div class="spacer"></div><div class="amount"><div class="a">' + fmtMoney(c.amount) + '</div><div class="l">Requested</div><div style="margin-top:6px">' + statusPill(c.status) + '</div></div></div>' +
+        (c.revenue ? '<div class="client-meta" style="margin-top:8px">Monthly revenue: <strong style="color:var(--ink)">' + fmtMoney(c.revenue) + '</strong></div>' : "") +
+        (c.notes ? '<div class="client-meta" style="margin-top:6px">' + esc(c.notes) + '</div>' : "") +
+        '<div class="docs"><h4>Client file — documents</h4>' + docsHtml +
+        '<div class="actions-row" style="margin-top:12px"><button type="button" class="btn btn-navy" data-newapp="' + esc(c.id) + '" style="min-height:42px;padding:9px 16px">Create application for this client</button></div></div>';
+      list.appendChild(card);
+    });
+    var sel = $("aClient"); var cur = sel.value;
+    sel.innerHTML = state.clients.length ? '<option value="">Choose a client…</option>' : '<option value="">Add a client first…</option>';
+    state.clients.forEach(function(c){ var o = document.createElement("option"); o.value = c.id; o.textContent = c.biz + " — " + c.owner; sel.appendChild(o); });
+    if(cur) sel.value = cur;
+    renderStats();
+  }
+  $("clientSearch").addEventListener("input", renderClients);
+  $("clientFilter").addEventListener("change", renderClients);
+  $("clientList").addEventListener("click", function(e){
+    var t = e.target.closest("[data-doc]");
+    if(t){
+      var c = findClient(t.getAttribute("data-client"));
+      if(!c) return;
+      var k = t.getAttribute("data-doc");
+      var newDocs = Object.assign({}, c.docs || {}, { statements: !!(c.docs && c.docs.statements), license: !!(c.docs && c.docs.license), voided: !!(c.docs && c.docs.voided) });
+      newDocs[k] = !newDocs[k];
+      t.disabled = true;
+      api("/api/clients/" + encodeURIComponent(c.id), { method: "PATCH", body: JSON.stringify({ docs: newDocs }) }).then(function(){
+        markSaved();
+        return loadData();
+      }).then(function(){ toast("Document checklist updated."); }).catch(function(err){ apiErrorToast(err, "save that change"); renderClients(); });
+      return;
+    }
+    var na = e.target.closest("[data-newapp]");
+    if(na){
+      var cid = na.getAttribute("data-newapp");
+      showView("applications");
+      $("aClient").value = cid;
+      var cl = findClient(cid);
+      if(cl && cl.amount) $("aAmount").value = cl.amount;
+      setTimeout(function(){ $("appFormCard").scrollIntoView({ behavior: "smooth", block: "center" }); }, 80);
+    }
+  });
+  $("clientForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var payload = {
+      biz: $("cBiz").value.trim(), owner: $("cOwner").value.trim(),
+      email: $("cEmail").value.trim(), phone: $("cPhone").value.trim(),
+      state: $("cState").value, industry: $("cIndustry").value.trim(),
+      revenue: $("cRevenue").value ? Number($("cRevenue").value) : null,
+      amount: $("cAmount").value ? Number($("cAmount").value) : null,
+      status: $("cStatus").value, notes: $("cNotes").value.trim()
+    };
+    if(!payload.biz || !payload.owner) return;
+    var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    api("/api/clients", { method: "POST", body: JSON.stringify(payload) }).then(function(){
+      markSaved();
+      e.target.reset();
+      return loadData();
+    }).then(function(){ toast("Client file created for " + payload.biz + "."); }).catch(function(err){ apiErrorToast(err, "create that client file"); }).then(function(){ btn.disabled = false; });
+  });
+
+  /* ---------- Applications ---------- */
+  function firstVal(){ for(var i = 0; i < arguments.length; i++){ if(arguments[i] !== null && arguments[i] !== undefined && arguments[i] !== "") return arguments[i]; } return ""; }
+  function appDocHTML(app){
+    var c = findClient(app.clientId) || {};
+    var prefill = app.prefill || {};
+    var fd = app.form || app.formData || {};
+    var biz = firstVal(c.biz, prefill.biz, prefill.businessName, app.clientBiz);
+    var owner = firstVal(c.owner, prefill.owner, prefill.ownerName, app.clientOwner);
+    var email = firstVal(c.email, prefill.email, fd.email);
+    var phone = firstVal(c.phone, prefill.phone, fd.phone);
+    var state = firstVal(c.state, prefill.state, fd.state);
+    var revenue = (c.revenue !== null && c.revenue !== undefined) ? c.revenue : firstVal(prefill.revenue, fd.revenue);
+    var signed = isSigned(app);
+    var sigBlock;
+    if(signed){
+      var sigVisual = (sigMethod(app) === "draw" && String(sigDataOf(app)).indexOf("data:image") === 0)
+        ? '<img src="' + esc(sigDataOf(app)) + '" alt="Signature of ' + esc(signedNameOf(app)) + '">'
+        : '<span class="typed">' + esc(signedNameOf(app)) + '</span>';
+      sigBlock = '<div><div class="sigbox">' + sigVisual + '</div><div class="sigcap">Signed electronically by ' + esc(signedNameOf(app)) + ((app.signerTitle || app.signedTitle) ? ", " + esc(app.signerTitle || app.signedTitle) : "") + ' · ' + esc(app.signedAt ? fmtDateTime(app.signedAt) : "") + '</div></div>' +
+                 '<div><div class="sigbox" style="align-items:center;font-size:13px;color:#5b6d7d">Quick Funds Capital LLC<br>Received &amp; on file</div><div class="sigcap">For office use — signed copy</div></div>';
+    } else {
+      sigBlock = '<div><div class="sigbox" style="border-bottom:0"></div><div class="sigcap">Signature of business owner — awaiting signature</div></div>' +
+                 '<div><div class="sigbox"></div><div class="sigcap">Print name &amp; title</div></div>';
+    }
+    var extraRows = "";
+    var add = function(label, val){ if(val !== null && val !== undefined && val !== "") extraRows += '<tr><th>' + esc(label) + '</th><td>' + esc(val) + '</td></tr>'; };
+    add("DBA / trade name", fd.dba);
+    add("Business address", [fd.address, fd.city, fd.state, fd.zip].filter(Boolean).join(", "));
+    add("Business phone", fd.bizPhone);
+    add("Federal Tax ID / EIN", fd.ein);
+    add("Business type", fd.entity);
+    add("Date business started", fd.startDate);
+    add("Business website", fd.website);
+    add("Owns real estate", fd.realEstate);
+    add("Owner home address", [fd.ownerAddress, fd.ownerCity, fd.ownerState, fd.ownerZip].filter(Boolean).join(", "));
+    add("Ownership", fd.ownership ? fd.ownership + "%" : "");
+    return '<div class="docpaper">' +
+      '<div class="letterhead"><div class="co">QUICK FUNDS CAPITAL<small>Merchant Cash Advance · Business Funding</small></div>' +
+      '<div style="text-align:right;font-size:13px;color:#5b6d7d">customerservice@quickfundscapital.com<br>754-280-2842<br>Application #' + esc(app.id) + '</div></div>' +
+      '<h4 style="margin-top:0">Funding Application &amp; Authorization</h4>' +
+      '<table><tr><th>Business name</th><td>' + esc(biz || "—") + '</td></tr>' +
+      '<tr><th>Owner</th><td>' + esc(owner || "—") + (state ? ' · ' + esc(state) : "") + '</td></tr>' +
+      '<tr><th>Contact</th><td>' + esc(email || "—") + (phone ? ' · ' + esc(phone) : "") + '</td></tr>' +
+      '<tr><th>Product</th><td>' + esc(app.product || "—") + '</td></tr>' +
+      '<tr><th>Amount requested</th><td><strong>' + fmtMoney(app.amount) + '</strong></td></tr>' +
+      '<tr><th>Use of funds</th><td>' + esc(app.purpose || "—") + '</td></tr>' +
+      '<tr><th>Time in business</th><td>' + esc(app.timeInBusiness || app.timeInBiz || "—") + '</td></tr>' +
+      '<tr><th>Monthly revenue</th><td>' + fmtMoney(revenue) + '</td></tr>' +
+      '<tr><th>Date prepared</th><td>' + esc(app.createdAt ? fmtDateShort(app.createdAt) : (app.created || "—")) + '</td></tr>' +
+      extraRows + '</table>' +
+      '<h4>Authorization &amp; agreement</h4>' +
+      '<p>By signing below, the business owner authorizes Quick Funds Capital LLC and its funding partners to obtain and review business and personal credit information, bank statements, and other records needed to evaluate this application, and to contact the business about funding options.</p>' +
+      '<p>The owner confirms that the information provided is true and complete, that the business is operating and in good standing, and that any funding obtained will be used for business purposes only. Signing electronically carries the same effect as a handwritten signature for this application.</p>' +
+      '<p>This application is a request for funding evaluation. Final amounts, rates, and terms are set in the funding agreement provided after approval.</p>' +
+      '<div class="sigline">' + sigBlock + '</div></div>';
+  }
+  function renderApplications(previewId){
+    var list = $("appList"); list.innerHTML = "";
+    $("appEmpty").style.display = state.applications.length ? "none" : "block";
+    state.applications.forEach(function(app){
+      var c = findClient(app.clientId);
+      var row = document.createElement("div"); row.className = "app-row";
+      var signed = isSigned(app);
+      var sigThumb = "";
+      if(signed){
+        sigThumb = (sigMethod(app) === "draw" && String(sigDataOf(app)).indexOf("data:image") === 0)
+          ? '<img class="sig-thumb" src="' + esc(sigDataOf(app)) + '" alt="Client signature">'
+          : '<span class="sig-thumb-text">' + esc(signedNameOf(app)) + '</span>';
+      }
+      row.innerHTML = '<div><div class="id">#' + esc(app.id) + '</div><div class="meta">' + esc(c ? c.biz : (app.clientBiz || "(client removed)")) + ' · ' + esc(app.product || "") + '</div></div>' +
+        '<div><div class="id">' + fmtMoney(app.amount) + '</div><div class="meta">Created ' + esc(app.createdAt ? fmtDateShort(app.createdAt) : (app.created || "")) + '</div></div>' +
+        '<div class="spacer"></div>' + sigThumb +
+        (signed
+          ? '<span class="pill ok">Signed ✓ ' + esc(app.signedAt ? fmtDateShort(app.signedAt) : "") + '</span><span class="meta">by ' + esc(signedNameOf(app)) + '</span>'
+          : '<span class="pill warn">Awaiting signature</span>') +
+        '<div class="actions-row">' +
+          '<button type="button" class="btn btn-ghost" data-preview="' + esc(app.id) + '" style="min-height:42px;padding:9px 14px">Preview</button>' +
+          (signed
+            ? '<button type="button" class="btn btn-primary" data-download="' + esc(app.id) + '" style="min-height:42px;padding:9px 14px">⬇ Download signed copy</button>'
+            : '<button type="button" class="btn btn-gold" data-link="' + esc(app.id) + '" style="min-height:42px;padding:9px 14px">🔗 Client link</button><button type="button" class="btn btn-navy" data-sign="' + esc(app.id) + '" style="min-height:42px;padding:9px 14px">Open signing page →</button>') +
+        '</div>';
+      list.appendChild(row);
+    });
+    if(previewId){
+      var app = state.applications.find(function(a){ return a.id === previewId; });
+      if(app) $("appPreviewWrap").innerHTML = '<h3 style="font-size:17px;margin-bottom:10px">Application preview — #' + esc(app.id) + '</h3>' + appDocHTML(app);
+    }
+    renderStats();
+  }
+  $("appForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var cid = $("aClient").value;
+    if(!cid){ toast("Add a client first, then create their application."); showView("clients"); return; }
+    var payload = { clientId: cid, amount: Number($("aAmount").value), product: $("aProduct").value, purpose: $("aPurpose").value.trim(), timeInBusiness: $("aTime").value };
+    var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    api("/api/applications", { method: "POST", body: JSON.stringify(payload) }).then(function(data){
+      var app = (data && data.application) || null;
+      if(!app) throw new Error("The server didn't return the new application.");
+      if(data.clientLink){
+        var m = String(data.clientLink).match(/[?&]t=([^&]+)/);
+        if(m) state.tokens[app.id] = decodeURIComponent(m[1]);
+      }
+      if(app.publicToken) state.tokens[app.id] = app.publicToken;
+      markSaved();
+      var cl = findClient(cid);
+      var after = loadData();
+      if(cl && cl.status !== "Funded" && cl.status !== "Signed"){
+        after = after.then(function(){ return api("/api/clients/" + encodeURIComponent(cid), { method: "PATCH", body: JSON.stringify({ status: "Application Sent" }) }).catch(function(){ /* status update is best-effort */ }); });
+      }
+      return after.then(function(){ return loadData(); }).then(function(){
+        renderApplications(app.id);
+        toast("Application #" + app.id + " created — ready for the client to sign.");
+        e.target.reset();
+      });
+    }).catch(function(err){ apiErrorToast(err, "create that application"); }).then(function(){ btn.disabled = false; });
+  });
+  $("appList").addEventListener("click", function(e){
+    var p = e.target.closest("[data-preview]");
+    if(p){ renderApplications(p.getAttribute("data-preview")); $("appPreviewWrap").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    var s = e.target.closest("[data-sign]");
+    if(s){ pendingSignId = s.getAttribute("data-sign"); showView("signing"); return; }
+    var lk = e.target.closest("[data-link]");
+    if(lk){ openLinkBox(lk.getAttribute("data-link")); return; }
+    var d = e.target.closest("[data-download]");
+    if(d){ downloadSigned(d.getAttribute("data-download")); }
+  });
+
+  /* ---------- Download signed application (admin) ---------- */
+  function downloadSigned(appId){
+    var app = state.applications.find(function(a){ return a.id === appId; });
+    if(!app || !isSigned(app)){ toast("This application hasn't been signed yet."); return; }
+    fetch("/api/applications/" + encodeURIComponent(appId) + "/download", { credentials: "same-origin" }).then(function(res){
+      if(res.status === 401){ showLogin(); throw new Error("unauthorized"); }
+      if(!res.ok) throw new Error("Download failed (" + res.status + ")");
+      return res.blob();
+    }).then(function(blob){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Signed_Application_" + appId + ".html";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      toast("Signed application downloaded — it opens in any browser and prints to PDF.");
+    }).catch(function(err){ if(err && err.message !== "unauthorized") toast("Couldn't download the signed copy: " + err.message); });
+  }
+
+  /* ---------- Signing (in person) ---------- */
+  var pendingSignId = null;
+  var sigMode = "draw";
+  var hasDrawn = false;
+  $("signToday").textContent = todayStr();
+
+  function currentSignApp(){
+    var sel = $("signAppSelect");
+    var id = pendingSignId || sel.value;
+    return state.applications.find(function(a){ return a.id === id && !isSigned(a); }) ||
+           state.applications.find(function(a){ return !isSigned(a); }) || null;
+  }
+  function renderSigning(){
+    var pending = state.applications.filter(function(a){ return !isSigned(a); });
+    var sel = $("signAppSelect");
+    sel.innerHTML = "";
+    pending.forEach(function(a){
+      var c = findClient(a.clientId);
+      var o = document.createElement("option"); o.value = a.id;
+      o.textContent = "#" + a.id + " — " + (c ? c.biz : (a.clientBiz || "Client")) + " · " + fmtMoney(a.amount) + " · " + (a.product || "");
+      sel.appendChild(o);
+    });
+    if(pendingSignId && pending.some(function(a){ return a.id === pendingSignId; })) sel.value = pendingSignId;
+    var app = currentSignApp();
+    $("signEmpty").style.display = app ? "none" : "block";
+    $("signMain").style.display = app ? "block" : "none";
+    $("signSuccess").classList.remove("show");
+    $("signForm").style.display = "block";
+    if(app){
+      $("signDocWrap").innerHTML = appDocHTML(app);
+      var c = findClient(app.clientId);
+      if(c && !$("sName").value) $("sName").value = c.owner;
+      requestAnimationFrame(setupCanvas);
+    }
+  }
+  $("signAppSelect").addEventListener("change", function(){ pendingSignId = this.value; renderSigning(); });
+
+  function setSigMode(mode){
+    sigMode = mode;
+    $("tabDraw").setAttribute("aria-selected", mode === "draw" ? "true" : "false");
+    $("tabType").setAttribute("aria-selected", mode === "type" ? "true" : "false");
+    $("drawPane").style.display = mode === "draw" ? "block" : "none";
+    $("typePane").style.display = mode === "type" ? "block" : "none";
+    if(mode === "draw") requestAnimationFrame(setupCanvas);
+  }
+  $("tabDraw").addEventListener("click", function(){ setSigMode("draw"); });
+  $("tabType").addEventListener("click", function(){ setSigMode("type"); });
+  $("typeSigInput").addEventListener("input", function(){ $("typePreview").textContent = this.value.trim() || "Your signature"; });
+
+  var canvas = $("sigCanvas"), ctx = null, drawing = false, lastPt = null;
+  function setupCanvas(){
+    if(!canvas) return;
+    if($("drawPane").style.display === "none") return;
+    var ratio = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    if(rect.width < 10) return;
+    var prev = hasDrawn ? canvas.toDataURL() : null;
+    canvas.width = Math.round(rect.width * ratio);
+    canvas.height = Math.round(190 * ratio);
+    ctx = canvas.getContext("2d");
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#173a5e";
+    if(prev){ var img = new Image(); img.onload = function(){ ctx.drawImage(img, 0, 0, rect.width, 190); }; img.src = prev; }
+  }
+  function canvasPt(e){ var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  canvas.addEventListener("pointerdown", function(e){ e.preventDefault(); if(!ctx) setupCanvas(); drawing = true; lastPt = canvasPt(e); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", function(e){ if(!drawing || !ctx) return; var p = canvasPt(e); ctx.beginPath(); ctx.moveTo(lastPt.x, lastPt.y); ctx.lineTo(p.x, p.y); ctx.stroke(); lastPt = p; hasDrawn = true; });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function(ev){ canvas.addEventListener(ev, function(){ drawing = false; }); });
+  $("clearSig").addEventListener("click", function(){ if(ctx){ var r = canvas.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, 190); } hasDrawn = false; });
+  window.addEventListener("resize", function(){ if($("view-signing").classList.contains("active")) setupCanvas(); });
+
+  $("signForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var err = $("signErr"); err.classList.remove("show");
+    var app = currentSignApp();
+    if(!app){ err.textContent = "No application is waiting for a signature."; err.classList.add("show"); return; }
+    var name = $("sName").value.trim();
+    if(!name){ err.textContent = "Please print your full legal name."; err.classList.add("show"); return; }
+    var sigData = null;
+    if(sigMode === "draw"){
+      if(!hasDrawn){ err.textContent = "Please draw your signature in the box — or switch to “Type it” above."; err.classList.add("show"); return; }
+      sigData = canvas.toDataURL("image/png");
+    } else {
+      if($("typeSigInput").value.trim().toLowerCase() !== name.toLowerCase()){
+        err.textContent = "Your typed signature must match the printed legal name above."; err.classList.add("show"); return;
+      }
+      sigData = name;
+    }
+    if(!$("sConsent").checked){ err.textContent = "Please tick the authorization box to complete your signature."; err.classList.add("show"); return; }
+    var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    api("/api/applications/" + encodeURIComponent(app.id) + "/sign", {
+      method: "POST",
+      body: JSON.stringify({ signerName: name, title: $("sTitle").value.trim(), signature: { method: sigMode, data: sigData }, consent: true })
+    }).then(function(data){
+      var updated = (data && data.application) || null;
+      markSaved();
+      state.lastSignedAppId = app.id;
+      pendingSignId = null;
+      return loadData().then(function(){
+        var fresh = updated ? state.applications.find(function(a){ return a.id === updated.id; }) : state.applications.find(function(a){ return a.id === app.id; });
+        if(fresh) $("signDocWrap").innerHTML = appDocHTML(fresh);
+        $("signForm").style.display = "none";
+        $("signSuccess").classList.add("show");
+        $("signSuccess").scrollIntoView({ behavior: "smooth", block: "center" });
+        toast("Signed — application #" + app.id + " is saved in the portal and ready to download in Applications.");
+      });
+    }).catch(function(err2){ apiErrorToast(err2, "save that signature"); }).then(function(){ btn.disabled = false; });
+  });
+  $("clientDownloadBtn").addEventListener("click", function(){ if(state.lastSignedAppId) downloadSigned(state.lastSignedAppId); });
+
+  /* ---------- Backup export / import (server) ---------- */
+  $("exportBackupBtn").addEventListener("click", function(){
+    fetch("/api/backup/export", { credentials: "same-origin" }).then(function(res){
+      if(res.status === 401){ showLogin(); throw new Error("unauthorized"); }
+      if(!res.ok) throw new Error("Export failed (" + res.status + ")");
+      return res.blob();
+    }).then(function(blob){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      var d = new Date();
+      var stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      a.href = url; a.download = "QFC_Portal_Backup_" + stamp + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      toast("Backup downloaded — keep it somewhere safe to restore your portal data.");
+    }).catch(function(err){ if(err && err.message !== "unauthorized") toast("Couldn't export the backup: " + err.message); });
+  });
+  var importBtn = $("importBackupBtn"), importInput = $("importFileInput");
+  if(importBtn && importInput){
+    importBtn.addEventListener("click", function(){ importInput.click(); });
+    importInput.addEventListener("change", function(){
+      var file = importInput.files && importInput.files[0];
+      importInput.value = "";
+      if(!file) return;
+      var reader = new FileReader();
+      reader.onload = function(){
+        var parsed;
+        try{ parsed = JSON.parse(String(reader.result || "")); }catch(e){ toast("That file isn't a valid QFC portal backup — nothing was changed."); return; }
+        if(!window.confirm("Importing this backup replaces everything currently saved in the portal with the backup's contents. Continue?")) return;
+        api("/api/backup/import", { method: "POST", body: JSON.stringify(parsed) }).then(function(){
+          markSaved();
+          pendingSignId = null;
+          return loadData();
+        }).then(function(){ toast("Backup restored — " + state.clients.length + " client(s) and " + state.applications.length + " application(s) loaded in the portal."); }).catch(function(err){ apiErrorToast(err, "import that backup"); });
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  /* ---------- Client link ---------- */
+  var currentLinkAppId = null;
+  function buildClientLink(app){
+    var token = state.tokens[app.id] || app.publicToken || "";
+    if(!token) return "";
+    var base = ($("linkBase").value || "").trim() || "https://www.quickfundscapital.com/apply.html";
+    base = base.split("?")[0].split("#")[0];
+    return base + "?app=" + encodeURIComponent(app.id) + "&t=" + encodeURIComponent(token);
+  }
+  function refreshLinkOutput(){
+    var app = state.applications.find(function(a){ return a.id === currentLinkAppId; });
+    if(app) $("linkOutput").value = buildClientLink(app);
+  }
+  function openLinkBox(appId){
+    currentLinkAppId = appId;
+    $("linkBoxAppId").textContent = "#" + appId;
+    api("/api/applications/" + encodeURIComponent(appId)).then(function(data){
+      var app = (data && data.application) || data;
+      if(app && app.publicToken) state.tokens[app.id] = app.publicToken;
+      var listed = state.applications.find(function(a){ return a.id === appId; });
+      if(listed && app) Object.assign(listed, app);
+      refreshLinkOutput();
+      if(!$("linkOutput").value){ toast("Couldn't load the secure link for this application — try again."); return; }
+      $("linkBox").classList.add("show");
+      $("linkBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    }).catch(function(err){
+      refreshLinkOutput();
+      if($("linkOutput").value){ $("linkBox").classList.add("show"); $("linkBox").scrollIntoView({ behavior: "smooth", block: "center" }); }
+      else apiErrorToast(err, "load the secure link for this application");
+    });
+  }
+  $("linkBase").addEventListener("input", refreshLinkOutput);
+  $("closeLinkBtn").addEventListener("click", function(){ $("linkBox").classList.remove("show"); });
+  $("copyLinkBtn").addEventListener("click", function(){
+    $("linkOutput").focus();
+    $("linkOutput").select();
+    $("copyLinkStatus").textContent = "Link text selected — now copy it (press and hold on a phone, or Ctrl/Cmd+C) and paste it into a text or email to your client.";
+  });
+
+  /* ---------- Init: check session, then load ---------- */
+  $("signToday").textContent = todayStr();
+  api("/api/auth/me").then(function(data){
+    if(data && data.authenticated){
+      state.adminName = $("loginName").value.trim() || "Admin";
+      $("dashGreeting").textContent = "Welcome back, " + state.adminName.split(" ")[0];
+      showApp();
+      return loadData();
+    }
+    showLogin();
+  }).catch(function(err){
+    if(!err || err.code !== 401) showLogin();
+  });
+})();
+</script>
+</body>
+</html>
