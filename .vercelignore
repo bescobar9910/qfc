@@ -1,0 +1,8 @@
+# www is a static site (index.html + portal.html). The api/ portal
+# server moved to Cloudflare (qfc-portal.pages.dev); excluding it here
+# keeps the Vercel deployment under the Hobby function cap so site
+# updates actually deploy. admin.html/apply.html are the old Vercel
+# portal pages and stay off www for the same reason.
+api/
+admin.html
+apply.html
