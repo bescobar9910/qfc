@@ -660,14 +660,15 @@ footer ul{list-style:none;padding:0;margin:0} footer li{margin:8px 0}
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b style="font-family:Sora" id="stepLabel">Step 1 of 3 — Your Business</b><span style="color:#7CFFC4;font-weight:800;font-size:14px"><i class="fa-solid fa-clock"></i> ~2 minutes</span></div>
         <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
       </div>
-      <!-- Applications are delivered to customerservice@quickfundscapital.com via FormSubmit.
-           OWNER - ONE-TIME ACTIVATION REQUIRED: FormSubmit sends a confirmation email to
-           customerservice@quickfundscapital.com on the first submission. Click "Activate Form" in
-           that email once, or live applications will not be delivered. -->
+      <!-- Applications go straight into the lender dashboard pipeline as a
+           New Lead via the QFC lead intake (qfc-portal.pages.dev/api/public/lead).
+           A copy is also emailed to customerservice@quickfundscapital.com via
+           FormSubmit as a notification/backup channel. -->
       <form class="funnel-body" id="appForm" action="https://formsubmit.co/customerservice@quickfundscapital.com" method="POST" novalidate>
         <input type="hidden" name="_subject" value="New Funding Request — Quick Funds Capital website">
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_captcha" value="false">
+        <input type="text" id="hpField" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <!-- STEP 1 -->
         <div class="fstep active" data-step="1">
           <div class="form-grid">
@@ -711,7 +712,7 @@ footer ul{list-style:none;padding:0;margin:0} footer li{margin:8px 0}
           <div class="success-box" id="successBox">
             <div class="send-banner sent" id="sendBanner">
               <i class="fa-solid fa-circle-check" id="sendBannerIcon"></i>
-              <div id="sendBannerText"><b>Application sent.</b> Your request was delivered to our funding team at <b>customerservice@quickfundscapital.com</b>. Most owners hear back within 2 business hours.</div>
+              <div id="sendBannerText"><b>Application sent.</b> Your request was delivered to our funding team. Most owners hear back within 2 business hours.</div>
             </div>
             <h3 style="font-size:24px" id="successTitle">Application received — here’s what happens next</h3>
             <p style="color:#33513F" id="successIntro">Have your last 3 months of business bank statements ready — your advisor will ask for them to issue a real, underwritten offer. Your summary is below for your records.</p>
@@ -1039,7 +1040,7 @@ document.getElementById('appForm').addEventListener('submit',function(e){
     box.classList.remove('fallback');
     banner.className='send-banner sent';
     document.getElementById('sendBannerIcon').className='fa-solid fa-circle-check';
-    document.getElementById('sendBannerText').innerHTML='<b>Application sent.</b> Your request was delivered to our funding team at <b>'+QFC_RECIPIENT+'</b>. Most owners hear back within 2 business hours.';
+    document.getElementById('sendBannerText').innerHTML='<b>Application sent.</b> Your request was delivered to our funding team. Most owners hear back within 2 business hours.';
     document.getElementById('successTitle').textContent='Application received — here’s what happens next';
     document.getElementById('successIntro').textContent='Have your last 3 months of business bank statements ready — your advisor will ask for them to issue a real, underwritten offer. Your summary is below for your records.';
     labels[4]='Application Sent ✓';
@@ -1062,17 +1063,44 @@ document.getElementById('appForm').addEventListener('submit',function(e){
     goStep(4);
   }
 
-  // Deliver via FormSubmit AJAX. Falls back to the manual options above
-  // if the service is unreachable, not yet activated, or returns an error.
+  // Deliver: primary channel is the QFC lead intake, which drops the
+  // applicant straight into the lender dashboard pipeline as a New
+  // Lead. The FormSubmit email is kept as a notification copy and as
+  // the fallback if the intake is unreachable; the manual options
+  // above are the last resort if both fail.
+  var leadPayload={
+    business:g('bizName'),owner:g('fullName'),phone:g('phone'),email:g('email'),
+    state:g('bizState'),industry:g('industry'),revenue:g('monthlyRev'),
+    timeInBusiness:g('timeBiz'),credit:g('credit'),amount:+need.value,
+    useOfFunds:g('useFunds'),timeline:g('timeline'),contactPref:g('contactPref'),
+    notes:g('notes'),hp:(document.getElementById('hpField')||{}).value||''
+  };
+  function emailNotify(){
+    fetch(QFC_ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
+    }).catch(function(){});
+  }
   if(!window.fetch){showFallback();return;}
-  fetch(QFC_ENDPOINT,{
+  fetch('https://qfc-portal.pages.dev/api/public/lead',{
     method:'POST',
-    headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify(payload)
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(leadPayload)
   }).then(function(res){
-    if(!res.ok)throw new Error('Send failed: '+res.status);
-    return res.json().catch(function(){return {};});
-  }).then(function(){showSent();}).catch(function(){showFallback();});
+    return res.json().catch(function(){return {};}).then(function(data){
+      if(!res.ok||data.ok!==true)throw new Error('Lead intake failed');
+    });
+  }).then(function(){emailNotify();showSent();}).catch(function(){
+    fetch(QFC_ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
+    }).then(function(res){
+      if(!res.ok)throw new Error('Send failed: '+res.status);
+      return res.json().catch(function(){return {};});
+    }).then(function(){showSent();}).catch(function(){showFallback();});
+  });
 });
 function copySummary(){var t=window._qfcSummary||document.getElementById('summaryBox').textContent;if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){document.getElementById('copyLabel').textContent='Copied ✓';setTimeout(function(){document.getElementById('copyLabel').textContent='Copy Summary'},2000);});}}
 function downloadSummary(){var t=window._qfcSummary||'';var blob=new Blob([t],{type:'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='quick-funds-capital-request.txt';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);}
